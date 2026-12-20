@@ -11,8 +11,8 @@ int ComprobarComando(char *strcomando);
 
 void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup);
 
-int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, 
-              char *nombre);
+int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre);
+
 void Directorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos);
 
 int Renombrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, 
@@ -68,8 +68,6 @@ int main()
    }
 
 
-   
-   
    memcpy(&ext_superblock,(EXT_SIMPLE_SUPERBLOCK *)&datosfich[0], SIZE_BLOQUE);
    memcpy(&directorio,(EXT_ENTRADA_DIR *)&datosfich[3], sizeof(directorio));
    memcpy(&ext_bytemaps,(EXT_BYTE_MAPS *)&datosfich[1], SIZE_BLOQUE);
@@ -93,11 +91,19 @@ int main()
          continue;
       }
       else if(strcmp(orden, "info") == 0){
-
+         if(argumento1!=NULL){
+            printf("[!] Error: Comando 'info' no utiliza argumentos\n");
+            continue;
+         }
+         LeeSuperBloque(&ext_superblock);
          continue;
       }
       else if(strcmp(orden, "bytemaps") == 0){
-
+         if(argumento1!=NULL){
+            printf("[!] Error: Comando 'bytemaps' no utiliza argumentos\n");
+            continue;
+         }
+         PrintbyteMaps(&ext_bytemaps);
          continue;
       }
       else if(strcmp(orden, "imprimir") == 0){
@@ -151,9 +157,6 @@ int main()
       if (grabardatos)
          GrabarDatos(&memdatos,fent);
       grabardatos = 0;
-      //Si el comando es salir se habrán escrito todos los metadatos
-      //faltan los datos y cerrar
-      
    }
 }
 
@@ -163,5 +166,59 @@ int ComprobarComando(char *strcomando){
    }
    return 1;
 }
+
+void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup){
+   printf("Tamaño de bloque: %u\n",psup->s_block_size);
+   printf("Numero de Inodos: %u\n",psup->s_inodes_count);
+   printf("Inodos libres: %u\n",psup->s_free_inodes_count);
+   printf("Numero de bloques: %u\n",psup->s_blocks_count);
+   printf("Bloques libres: %u\n",psup->s_free_blocks_count);
+   printf("Primer bloque de data: %u\n",psup->s_first_data_block);
+}
+
+void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
+   printf("Inodos: ");
+   for(int i=0;i<24;i++){
+      printf("%u ",ext_bytemaps->bmap_inodos);
+   }
+
+   printf("\nBloques [0-25]: ");
+   for(int i=0;i<25;i++){
+      printf("%u ",ext_bytemaps->bmap_bloques);
+   }
+}
+
+int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre){
+   for(int i=0;i<MAX_FICHEROS;i++){
+      if(strcmp(directorio[i].dir_nfich, nombre) == 0)
+      return 1;
+   }
+   return 0;
+}
+
+void Directorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos){
+   for(int i=1;i<MAX_FICHEROS;i++){
+      if(directorio[i].dir_inodo!=NULL_INODO){
+         printf("%s\t",directorio[i].dir_nfich);
+         printf("Tamaño: %u\t",inodos->blq_inodos[directorio[i].dir_inodo].size_fichero);
+         printf("Inodo: %hu\t",directorio[i].dir_inodo);
+         printf("Bloques: ");
+         for(int j=0;j<MAX_NUMS_BLOQUE_INODO;j++){
+            if(inodos->blq_inodos[directorio[i].dir_inodo].i_nbloque[j]!=NULL_BLOQUE){
+               printf("%hu ",inodos->blq_inodos[directorio[i].dir_inodo].i_nbloque[j]);
+            }
+         }
+         printf("\n");
+      }
+   }
+}
+
+
+
+
+
+
+
+
 
 
