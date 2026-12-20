@@ -146,10 +146,10 @@ int main()
          Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2, fent);
 
       }else if (strcmp(orden,"salir")==0){
-         Grabarinodosydirectorio(&directorio,&ext_blq_inodos,fent);
+         Grabarinodosydirectorio(directorio,&ext_blq_inodos,fent);
          GrabarByteMaps(&ext_bytemaps,fent);
          GrabarSuperBloque(&ext_superblock,fent);
-         GrabarDatos(&memdatos,fent);
+         GrabarDatos(memdatos,fent);
          fclose(fent);
          return 0;
 
@@ -159,10 +159,10 @@ int main()
       }
       
       // Escritura de metadatos en comandos rename, remove, copy     
-      Grabarinodosydirectorio(&directorio,&ext_blq_inodos,fent);
+      Grabarinodosydirectorio(directorio,&ext_blq_inodos,fent);
       GrabarByteMaps(&ext_bytemaps,fent);
       GrabarSuperBloque(&ext_superblock,fent);
-      GrabarDatos(&memdatos,fent);
+      GrabarDatos(memdatos,fent);
    }
 }
 
@@ -192,6 +192,7 @@ void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
    for(int i=0;i<25;i++){
       printf("%u ",ext_bytemaps->bmap_bloques[i]);
    }
+   printf("\n")
 }
 
 int BuscaFich(EXT_ENTRADA_DIR *directorio, char *nombre){
@@ -343,18 +344,19 @@ int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
    inodos->blq_inodos[inodoLibre].size_fichero = inodos->blq_inodos[nInodo].size_fichero;
 
    for(int i=0;i<MAX_NUMS_BLOQUE_INODO;i++){
-         if(inodos->blq_inodos[nInodo].i_nbloque[i]!=NULL_BLOQUE){
-            nBloques++;
-            for(int j=4;j<MAX_BLOQUES_PARTICION;j++){
-               if(ext_bytemaps->bmap_bloques[j]==0){
-                  ext_bytemaps->bmap_bloques[j]=1;
-                  inodos->blq_inodos[inodoLibre].i_nbloque[i]=j;
-                  memcpy(memdatos[inodos->blq_inodos[inodoLibre].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato,
-                     memdatos[inodos->blq_inodos[nInodo].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato,
-                     sizeof(memdatos[inodos->blq_inodos[nInodo].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato));
-                     break;
-               }
+      if(inodos->blq_inodos[nInodo].i_nbloque[i]!=NULL_BLOQUE){
+         nBloques++;
+         for(int j=4;j<MAX_BLOQUES_PARTICION;j++){
+            if(ext_bytemaps->bmap_bloques[j]==0){
+               ext_bytemaps->bmap_bloques[j]=1;
+               inodos->blq_inodos[inodoLibre].i_nbloque[i]=j;
+               memcpy(memdatos[inodos->blq_inodos[inodoLibre].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato,
+                  memdatos[inodos->blq_inodos[nInodo].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato,
+                  sizeof(memdatos[inodos->blq_inodos[nInodo].i_nbloque[i]-PRIM_BLOQUE_DATOS].dato));
+                  break;
             }
+         }
+      }
    }
 
    directorio[posicionNueva].dir_inodo = inodoLibre;
