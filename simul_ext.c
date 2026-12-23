@@ -192,7 +192,7 @@ void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
    for(int i=0;i<25;i++){
       printf("%u ",ext_bytemaps->bmap_bloques[i]);
    }
-   printf("\n")
+   printf("\n");
 }
 
 int BuscaFich(EXT_ENTRADA_DIR *directorio, char *nombre){
